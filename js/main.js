@@ -541,9 +541,20 @@ async function start() {
     altLoading = null;
   document.body.classList.add("career-alt");
   function loadAlt() {
-    altLoading ??= import("./alt/career-alt.js")
-      .then(({ CareerAlt }) => {
-        alt = new CareerAlt($("#experience"));
+    altLoading ??= Promise.all([
+      import("./alt/cloth-carousel.js"),
+      import("./alt/brands.js"),
+    ])
+      .then(([{ init }, { BRANDS }]) => {
+        const items = ["garrett", "viasat", "accenture", "maersk", "mckinsey"].map(
+          (id) => {
+            const brandIndex = BRANDS.findIndex((b) => b.id === id);
+            const brand = BRANDS[brandIndex];
+            const { company, role, date, accent } = brand;
+            return { company, role, date, accent, brand, brandIndex };
+          },
+        );
+        alt = init($("#altGL"), items, { root: $("#experience") });
         alt.setActive(true);
       })
       .catch((e) => {
