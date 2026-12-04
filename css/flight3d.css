@@ -1,0 +1,267 @@
+/* ---- 2D / 3D Segmented Toggle (below .nav) ---- */
+.map-mode-wrap {
+  position: absolute;
+  z-index: 22;
+  top: calc(var(--m) + clamp(54px, 7.6vh, 78px));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+.map-mode-wrap.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rw-head {
+  top: clamp(114px, 14.5vh, 148px) !important;
+}
+
+.map-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(25, 76, 158, 0.18);
+  box-shadow: 0 10px 28px rgba(15, 42, 86, 0.14);
+}
+.map-toggle-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1b5ec7 0%, #0e3d8f 100%);
+  box-shadow: 0 4px 14px rgba(27, 94, 199, 0.36);
+  transition: transform .36s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.map-toggle[data-mode="3d"] .map-toggle-pill {
+  transform: translateX(100%);
+}
+.map-toggle button {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 8px 18px;
+  min-width: 112px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--head, 'Inter Tight', sans-serif);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #15366b;
+  cursor: pointer;
+  transition: color .28s ease;
+}
+.map-toggle button:hover { color: #1b5ec7; }
+.map-toggle button[aria-pressed="true"] { color: #ffffff; }
+
+/* ---- 3D mode: drop the Map / Intro / Experience / Skills / Education menu (peaks + bottom stop pills do the navigating) ---- */
+body.mode-3d .view .nav .mid { display: none !important; }
+body.mode-3d:not(.f3d-page-open) .map-mode-wrap { top: calc(var(--m) + clamp(8px, 1.6vh, 18px)); }
+body.mode-3d .rw-head { display: none !important; }
+
+/* ---- 3D Mountain Flight Root ---- */
+.f3d-root {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #98c7f7 0%, #d4eaff 55%, #eef7ff 100%);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.mode-3d .f3d-root { display: block; }
+.f3d-root.is-dragging { cursor: grabbing; }
+
+/* Hide ONLY 2D map elements in 3D mode — allow the real portfolio pages (.pg, #experience, #skills) to open */
+body.mode-3d #glA,
+body.mode-3d #runway,
+body.mode-3d #rwBg,
+body.mode-3d #backdrop {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Hide 3D HUD & mountain labels while a portfolio page is open over the 3D world */
+body.mode-3d.f3d-page-open .f3d-hud,
+body.mode-3d.f3d-page-open .f3d-tools,
+body.mode-3d.f3d-page-open .f3d-hint,
+body.mode-3d.f3d-page-open .f3d-labels {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.f3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---- Name boards (peak labels) ---- */
+.f3d-labels { position: absolute; inset: 0; pointer-events: none; z-index: 11; overflow: hidden; }
+.f3d-label {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center;
+  opacity: 0; visibility: hidden;
+  transition: opacity .35s ease, visibility .35s;
+  will-change: transform, opacity;
+  color: #0b264d;
+}
+.f3d-label.on { opacity: 1; visibility: visible; }
+
+.f3d-board {
+  appearance: none; border: 1px solid rgba(27, 94, 199, .22);
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: 8px 14px 9px; border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(13, 38, 78, .20);
+  text-align: center; color: inherit; font: inherit;
+  pointer-events: auto; cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.f3d-board:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 16px 34px rgba(13, 38, 78, .28); }
+.f3d-num {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  background: #e6efff; color: #1851ad;
+  font: 700 10px/1 var(--mono, monospace); letter-spacing: .16em; margin-bottom: 5px;
+}
+.f3d-board h3 {
+  margin: 0; font: 700 clamp(15px, 1.5vw, 21px)/1.05 var(--display, Georgia, serif); font-style: italic;
+}
+.f3d-board p {
+  margin: 3px 0 0; font: 600 10.5px/1.3 var(--head, sans-serif); color: rgba(11, 38, 77, .75);
+  max-height: 0; opacity: 0; overflow: hidden; transition: max-height .3s ease, opacity .3s ease;
+}
+.f3d-label.is-target .f3d-board p { max-height: 30px; opacity: 1; }
+.f3d-label.is-target .f3d-num { background: #1b5ec7; color: #fff; }
+.f3d-label.is-visited .f3d-num::after { content: ' \2713'; }
+
+.f3d-arrow { display: none; position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.f3d-label.is-edge .f3d-arrow { display: block; transform: rotate(var(--rot, 0rad)) translateX(84px); }
+.f3d-label.is-edge .f3d-arrow::after {
+  content: ''; position: absolute; left: -8px; top: -9px; border: 9px solid transparent; border-left: 14px solid #1b5ec7; filter: drop-shadow(0 2px 4px rgba(255, 255, 255, .9));
+}
+
+/* ---- HUD (bottom-center) ---- */
+.f3d-hud {
+  position: absolute; z-index: 12; left: 50%; bottom: clamp(14px, 3vh, 28px); transform: translateX(-50%);
+  width: min(600px, 92vw); padding: 12px 16px; border-radius: 18px;
+  background: rgba(246, 251, 255, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .92); box-shadow: 0 18px 44px rgba(13, 38, 78, .20);
+  color: #0b2347; text-align: center; pointer-events: auto; cursor: default;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.f3d-hud.is-hidden, .f3d-tools.is-hidden, .f3d-hint.is-hidden { opacity: 0; pointer-events: none; }
+.f3d-hud.is-hidden { transform: translateX(-50%) translateY(14px); }
+.f3d-hud-line { display: flex; gap: 10px; align-items: baseline; justify-content: center; flex-wrap: wrap; min-height: 18px; }
+.f3d-hud-k { font: 700 10px/1 var(--mono, monospace); letter-spacing: .2em; text-transform: uppercase; color: #1b5ec7; }
+.f3d-hud-t { font: 700 14px/1.2 var(--head, sans-serif); letter-spacing: -.01em; }
+.f3d-hud-t em { font-style: normal; color: #1b5ec7; }
+.f3d-hud-bar { height: 3px; margin: 9px 6px 10px; border-radius: 3px; background: rgba(27, 94, 199, .16); overflow: hidden; }
+.f3d-hud-bar.is-off { display: none; }
+.f3d-hud-bar i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #5aa0ff, #1b5ec7); }
+.f3d-stops { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.f3d-stop {
+  appearance: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(27, 94, 199, .2); background: rgba(255, 255, 255, .75);
+  font: 600 10px/1 var(--head, sans-serif); letter-spacing: .08em; color: #15366b; transition: background .2s, color .2s, transform .2s;
+}
+.f3d-stop b { font: 700 9px/1 var(--mono, monospace); color: #1b5ec7; }
+.f3d-stop:hover { background: #fff; transform: translateY(-1px); }
+.f3d-stop.is-visited { background: #dcebff; }
+.f3d-stop.is-now { background: #1b5ec7; color: #fff; border-color: #1b5ec7; }
+.f3d-stop.is-now b { color: #cfe3ff; }
+
+/* ---- view tools (top-right below CONTACT so they never collide with .f3d-hud) ---- */
+.f3d-tools {
+  position: absolute; z-index: 22;
+  top: calc(var(--m) + clamp(54px, 7.6vh, 78px));
+  right: calc(var(--m) + var(--hp));
+  bottom: auto;
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.f3d-tools button {
+  appearance: none; cursor: pointer; padding: 9px 13px; min-width: 36px; border-radius: 999px;
+  border: 1px solid rgba(27, 94, 199, .22); background: rgba(255, 255, 255, .9);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font: 700 10.5px/1 var(--head, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #15366b;
+  box-shadow: 0 8px 20px rgba(13, 38, 78, .14); transition: background .2s, color .2s, border-color .2s;
+}
+.f3d-tools button:hover { background: #1b5ec7; color: #fff; }
+.f3d-tools button.is-active {
+  background: linear-gradient(135deg, #1b5ec7 0%, #0e3d8f 100%);
+  color: #ffffff;
+  border-color: #1b5ec7;
+  box-shadow: 0 8px 22px rgba(27, 94, 199, 0.38);
+}
+
+.f3d-hint {
+  position: absolute; z-index: 12; left: clamp(14px, 2.4vw, 34px); bottom: clamp(22px, 4vh, 34px); margin: 0;
+  max-width: 280px;
+  font: 600 10px/1.4 var(--mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: rgba(11, 35, 71, .75);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, .95); pointer-events: none; transition: opacity .5s ease;
+}
+.f3d-hint.is-gone { opacity: 0; }
+
+/* ---- Floating Back to 3D Flight button when a portfolio page opens in 3D mode ---- */
+.f3d-back-btn {
+  position: fixed;
+  z-index: 45;
+  right: clamp(16px, 3vw, 38px);
+  bottom: clamp(18px, 4vh, 36px);
+  display: none;
+  appearance: none;
+  cursor: pointer;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1b5ec7 0%, #0e3d8f 100%);
+  color: #fff;
+  font: 800 11.5px/1 var(--head, sans-serif);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 14px 32px rgba(14, 61, 143, .42), 0 0 0 3px rgba(255, 255, 255, .75);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.f3d-back-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(14, 61, 143, .5), 0 0 0 3px #fff; }
+body.mode-3d.f3d-page-open .f3d-back-btn { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---- Legacy placeholder section ---- */
+.f3d-section { display: none !important; }
+
+@media (max-width: 1120px) {
+  .f3d-hint { display: none; }
+}
+@media (max-width: 819px) {
+  .f3d-board { padding: 5px 8px 6px; border-radius: 9px; }
+  .f3d-board h3 { font-size: 10.5px; }
+  .f3d-num { font-size: 8px; padding: 2px 6px; margin-bottom: 3px; }
+  .f3d-board p { display: none; }
+  .map-toggle button { min-width: 92px; padding: 7px 12px; font-size: 10px; }
+  .f3d-tools {
+    right: 50%;
+    transform: translateX(50%);
+    top: calc(var(--m, 0px) + 106px);
+    width: max-content;
+    max-width: 94vw;
+    justify-content: center;
+  }
+  .f3d-tools button { padding: 8px 10px; font-size: 9.5px; }
+  .f3d-hud-t { font-size: 12.5px; }
+}

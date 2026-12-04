@@ -1,0 +1,61 @@
+/* ==========================================================================
+   MAP PAGE THEME  (About-page palette + type)
+   - Hides the main menubar and the 2D/3D selector from the UI only. The markup, the 2D/3D code and the
+     nav links are all still in the project: delete the "HIDE UI" block below to bring them back.
+   - Colours/fonts are the About page's: sand #ead8c3, red #931616, ink #171311, Cabinet Grotesk (--head).
+   ========================================================================== */
+
+/* ---- HIDE UI (code kept) ---- */
+.career-scroll .view > .nav,          /* main menubar: Pawan Pareek / Map Intro Experience Skills Education / Contact */
+.map-mode-wrap,                       /* 2D MAP | 3D FLIGHT selector */
+.map-toggle,
+.rw-head { display: none !important; }   /* "Career in flight" caption: used to sit hidden behind the 2D/3D selector */
+
+/* ---- Palette (scoped to the map layers) ---- */
+.runway, .rw-bg {
+  --map-sand: #ead8c3;
+  --map-sand-lt: #f1e3d0;
+  --map-sand-dk: #e2cdb5;
+  --map-red: #931616;
+  --map-ink: #171311;
+}
+
+/* Background: the About page's sand, with a very soft light pool and edge shade */
+.rw-bg {
+  background:
+    radial-gradient(ellipse 55% 60% at 55% 50%, var(--map-sand-lt) 0%, rgba(241, 227, 208, 0) 70%),
+    radial-gradient(ellipse at 50% 50%, var(--map-sand) 0%, var(--map-sand) 62%, var(--map-sand-dk) 100%);
+}
+.rw-paper { opacity: .32; }
+.rw-grid { background-image: radial-gradient(circle, rgba(147, 22, 22, .16) 1.2px, transparent 1.5px); }
+
+/* Route + trail in the About red */
+.rw-route { stroke: rgba(147, 22, 22, .42); }
+.rw-trail { stroke: var(--map-red); }
+.rw-deco  { stroke: rgba(147, 22, 22, .22); }
+
+/* Stops: dot + labels in About-page type (Cabinet Grotesk, heavy, tight) */
+.rw-stop i { border-color: var(--map-red); background: var(--map-sand); }
+.rw-stop.seen i { background: var(--map-red); border-color: var(--map-red); }
+.rw-stop.now i { box-shadow: 0 0 0 7px rgba(147, 22, 22, .16); }
+
+.rw-stop b { color: var(--map-ink); opacity: .55; }
+.rw-stop.seen b { color: var(--map-ink); opacity: 1; }
+.rw-stop.now b { color: var(--map-red); opacity: 1; }
+
+.rw-stop b span {
+  font: 800 clamp(30px, 3.6vw, 62px)/.92 var(--head, 'Cabinet Grotesk', 'Inter Tight', sans-serif);
+  font-style: normal;
+  letter-spacing: -.045em;
+}
+.rw-stop b small {
+  font: 700 11px/1 var(--head, 'Cabinet Grotesk', 'Inter Tight', sans-serif);
+  letter-spacing: .12em;
+  color: var(--map-red);
+  margin-bottom: 8px;
+}
+
+
+@media (max-width: 819px), (max-aspect-ratio: 1/1) {
+  .rw-stop b span { font-size: 24px; }
+}

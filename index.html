@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3ede6" />
+    <meta
+      name="description"
+      content="Pawan Pareek — professional career portfolio"
+    />
+    <title>Pawan Pareek — Cinematic Portfolio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/career-alt.css" />
+    <link rel="stylesheet" href="./css/pages.css" />
+    <link rel="stylesheet" href="./css/skills.css" />
+    <link rel="stylesheet" href="./css/about-hero.css" />
+    <link rel="stylesheet" href="./css/flight3d.css" />
+    <link rel="stylesheet" href="./css/map-theme.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  </head>
+  <body>
+    <main>
+      <!-- INITIAL SECTION: Page 1 (Red Semicircle Hero) -> 3D Portrait Fall -> Page 2 (About Me) -->
+      <section class="ed-wrap" aria-label="Intro and About">
+        <div class="ed-journey">
+          <div class="ed-pin">
+            <div class="ed-hero">
+              <header class="ed-nav">
+                <a class="ed-brand" href="#career"
+                  ><b>Pawan</b><span>Finance Ops</span></a
+                >
+                <nav class="ed-nav-links" aria-label="Sections">
+                  <a href="#about">About</a>
+                  <a href="#experience" data-go="experience">Experience</a>
+                  <a href="#skills" data-go="skills">Skills</a>
+                  <a href="#education" data-go="education">Education</a>
+                </nav>
+              </header>
+
+              <div class="ed-hero-title">
+                <h1>Pawan Pareek</h1>
+                <p>Finance Operations Specialist</p>
+              </div>
+
+              <svg
+                class="ed-hero-arrow"
+                viewBox="0 0 120 120"
+                aria-hidden="true"
+              >
+                <path
+                  d="M98 105 C 38 92, 16 58, 18 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M11 23 L18 12 L26 23"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+              <div class="ed-hero-rings" aria-hidden="true">
+                <span class="ed-ring r1"></span>
+                <span class="ed-ring r2"></span>
+                <span class="ed-ring r3"></span>
+                <span class="ed-hero-semi"></span>
+              </div>
+
+              <a class="ed-hero-cta" href="#about">&#8599; Scroll to explore</a>
+            </div>
+
+            <div class="ed-subject-layer" aria-hidden="true">
+              <img
+                class="ed-subject"
+                src="./assets/portrait/pawan-cutout.png"
+                alt="Pawan Pareek"
+              />
+            </div>
+
+            <section class="ed-about" id="about" aria-label="About me">
+              <div class="ed-about-top">
+                <span>@pawan.pareek</span>
+                <span>Since 2017 &middot; Finance Ops</span>
+              </div>
+
+              <svg class="ed-thread-svg" aria-hidden="true">
+                <path id="edThreadTop" class="ed-thread-path" d="M 0 0 L 0 0" />
+                <path id="edThreadBot" class="ed-thread-path" d="M 0 0 L 0 0" />
+              </svg>
+
+              <div class="ed-about-left">
+                <div class="ed-am-stage" title="Move cursor to swing">
+                  <span class="ed-am-word w1">about</span>
+                  <span class="ed-am-word w2">me.</span>
+                </div>
+                <div class="ed-about-copy">
+                  <h3>nice to meet you!</h3>
+                  <p>
+                    I&rsquo;m Pawan, a Finance Operations Specialist managing
+                    Accounts Payable, Accounts Receivable, and Travel &amp;
+                    Expense across SAP FI and Concur. From McKinsey &amp;
+                    Company and Maersk to Accenture, Viasat, and Garrett Motion
+                    &mdash; I run finance operations with precision and care.
+                  </p>
+                  <div class="ed-about-sig">~ Pawan</div>
+                </div>
+              </div>
+
+              <div class="ed-about-slot">
+                <div class="ed-slot-rig">
+                  <div class="ed-slot-frame" aria-hidden="true"></div>
+                  <div class="ed-slot-semi" aria-hidden="true"></div>
+                  <div class="ed-slot-shadow" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="ed-about-tag">
+                Accounts Payable &middot; AR &middot; T&amp;E<br />SAP FI &amp;
+                Concur
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- FLIGHT MAP JOURNEY (Dual Mode: 2D Map / 3D Flight) -->
+      <section
+        class="career-scroll"
+        id="career"
+        aria-label="Pawan Pareek career journey"
+      >
+        <div class="stage">
+          <div class="view">
+            <img
+              class="hero-fallback"
+              src="./assets/portrait/pawan-cutout.png"
+              alt="Pawan Pareek"
+            />
+            <nav class="nav" aria-label="Main navigation">
+              <a class="brand ink-target" href="#career" data-go="map"
+                >Pawan Pareek</a
+              >
+              <div class="mid">
+                <a class="ink-target is-active" href="#career" data-go="map"
+                  >Map</a
+                >
+                <a class="ink-target" href="#about" data-go="about">Intro</a>
+                <a class="ink-target" href="#experience" data-go="experience"
+                  >Experience</a
+                >
+                <a class="ink-target" href="#skills" data-go="skills">Skills</a>
+                <a class="ink-target" href="#education" data-go="education"
+                  >Education</a
+                >
+              </div>
+              <a class="btn ink-target" href="mailto:">Contact</a>
+            </nav>
+          </div>
+
+          <!-- 2D / 3D Experience Selector (immediately below main nav) -->
+          <div class="map-mode-wrap" id="mapModeWrap">
+            <div
+              class="map-toggle"
+              id="mapToggle"
+              data-mode="2d"
+              role="group"
+              aria-label="Map experience mode"
+            >
+              <div class="map-toggle-pill" aria-hidden="true"></div>
+              <button type="button" data-mode="2d" aria-pressed="true">
+                2D Map
+              </button>
+              <button type="button" data-mode="3d" aria-pressed="false">
+                3D Flight
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D Mountain Flight World (lazy-loaded only when 3D Flight is selected) -->
+          <div
+            class="f3d-root"
+            id="flight3d"
+            aria-label="Interactive 3D mountain flight"
+          >
+            <canvas class="f3d-canvas"></canvas>
+            <div class="f3d-labels"></div>
+
+            <div class="f3d-hud" aria-live="polite">
+              <div class="f3d-hud-line">
+                <span class="f3d-hud-k"></span><b class="f3d-hud-t"></b>
+              </div>
+              <div class="f3d-hud-bar"><i></i></div>
+              <div class="f3d-stops"></div>
+            </div>
+            <div class="f3d-tools" role="group" aria-label="View controls">
+              <button type="button" data-act="map">Map view</button>
+              <button type="button" data-act="zoomout" aria-label="Zoom out">
+                &minus;
+              </button>
+              <button type="button" data-act="zoomin" aria-label="Zoom in">
+                +
+              </button>
+              <button type="button" data-act="reset">Reset view</button>
+            </div>
+            <p class="f3d-hint">
+              &#9995; Drag to look around &middot; scroll to zoom
+            </p>
+
+            <!-- Blank placeholder page that opens when the aircraft lands (swap in real content later) -->
+            <div class="f3d-section" id="f3dSection" aria-hidden="true">
+              <div class="f3d-sec-tag"></div>
+              <div class="f3d-sec-body"></div>
+              <button type="button" class="f3d-sec-next">Take off</button>
+            </div>
+          </div>
+
+          <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+          <div class="rw-bg" id="rwBg" aria-hidden="true">
+            <canvas class="rw-topo" id="rwTopo"></canvas>
+            <div class="rw-grid" id="rwGrid"></div>
+            <div class="rw-paper"></div>
+          </div>
+          <div class="runway" id="runway" aria-hidden="true">
+            <svg class="rw-svg" id="rwSvg">
+              <g id="rwWorld">
+                <g id="rwDeco"></g>
+                <path id="rwRoute" class="rw-route" />
+                <path id="rwTrail" class="rw-trail" />
+              </g>
+            </svg>
+            <div class="rw-stops" id="rwStops"></div>
+            <div class="rw-head">
+              <div class="kicker rule">Career in flight</div>
+            </div>
+          </div>
+          <canvas
+            class="webgl webgl-a"
+            id="glA"
+            aria-label="Interactive 3D aircraft scene"
+          ></canvas>
+          <section class="sk" id="skills" aria-label="Professional skills">
+            <div class="sk-car">
+              <div class="sk-frame">
+                <div class="sk-next" aria-hidden="true">
+                  <header class="sk-top">
+                    <span>Pawan Pareek</span><span>Skills &amp; tools</span>
+                  </header>
+                </div>
+                <div class="sk-deck"></div>
+                <div class="sk-page">
+                  <header class="sk-top">
+                    <span>Pawan Pareek</span><span>Skills &amp; tools</span>
+                  </header>
+                  <div class="sk-stack"></div>
+                  <div class="sk-info" aria-live="polite"></div>
+                </div>
+              </div>
+              <button type="button" class="sk-cta">Explore the skills</button>
+              <canvas class="sk-gl" aria-hidden="true"></canvas>
+              <p class="sk-hint"></p>
+            </div>
+          </section>
+
+          <!-- Stop 01 on the 2D flight map: Orange Hero Page -->
+          <section
+            class="pg pg-orange-hero"
+            id="pg0"
+            aria-label="Pawan Pareek Intro"
+          >
+            <div class="hero-card" aria-hidden="true"></div>
+            <nav class="nav pg0-nav" aria-label="Orange hero navigation">
+              <a class="brand ink-target" href="#career" data-go="about"
+                >Pawan Pareek</a
+              >
+              <div class="mid">
+                <a class="ink-target is-active" href="#career" data-go="about"
+                  >Home</a
+                >
+                <a class="ink-target" href="#about">About</a>
+                <a class="ink-target" href="#experience" data-go="experience"
+                  >Experience</a
+                >
+                <a class="ink-target" href="#skills" data-go="skills">Skills</a>
+                <a class="ink-target" href="#education" data-go="education"
+                  >Education</a
+                >
+              </div>
+              <a class="btn ink-target" href="mailto:">Contact</a>
+            </nav>
+            <div class="hero-back">
+              <h2 class="h-name ink-target" id="hTL" aria-label="Pawan Pareek">
+                <span class="ln"><span>pawan</span></span>
+              </h2>
+            </div>
+            <img
+              class="pg-orange-portrait"
+              src="./assets/portrait/pawan-cutout.png"
+              alt="Pawan Pareek"
+            />
+            <div class="hero-copy">
+              <div class="hero-bio" id="bio">
+                <p class="hero-avail ink-target">
+                  <i class="dot" aria-hidden="true"></i>Available for
+                  opportunities
+                </p>
+                <p class="hero-role ink-target">
+                  Finance<br />Operations<br />Specialist
+                </p>
+              </div>
+              <div class="hero-side" id="hBR">
+                <p class="side-sub ink-target">
+                  Accounts Payable, Accounts Receivable &amp; Travel &amp;
+                  Expense Management &mdash; SAP FI &amp; Concur.
+                </p>
+                <ul class="side-stats" aria-label="Highlights">
+                  <li class="ink-target"><b>5</b><span>Companies</span></li>
+                  <li class="ink-target">
+                    <b>2017</b><span>Career since</span>
+                  </li>
+                </ul>
+                <p class="side-now ink-target">Now &middot; Garrett Motion</p>
+              </div>
+              <a
+                class="hero-badge ink-target"
+                id="badge"
+                href="#experience"
+                data-go="experience"
+                aria-label="Explore journey"
+                ><span class="arr" aria-hidden="true">&darr;</span
+                >Explore<br />journey</a
+              >
+              <span class="scroll-cue" id="cue">Scroll to explore</span>
+            </div>
+          </section>
+
+          <section
+            class="alt-career"
+            id="experience"
+            aria-label="Experience (alternative career view)"
+          >
+            <div class="exp-hero" id="expHero" aria-hidden="true">
+              <span>EXP</span>
+              <div class="exp-pill"></div>
+              <span>ERIENCE</span>
+            </div>
+            <div class="exp-stage" id="expStage">
+              <canvas class="alt-gl" id="altGL" aria-hidden="true"></canvas>
+              <div class="alt-scrim" id="altScrim" aria-hidden="true"></div>
+              <header class="alt-head" id="altHead">
+                <h2>
+                  <span class="m"
+                    ><span class="mi">Career Milestones</span></span
+                  ><span class="m"
+                    ><span class="mi">Across Industries</span></span
+                  >
+                </h2>
+                <i class="alt-ul"></i>
+                <span class="alt-slash" aria-hidden="true">//</span>
+                <span class="alt-note n-r" aria-hidden="true"
+                  >Hover a card<svg viewBox="0 0 90 60" width="90" height="60">
+                    <path
+                      d="M4 8 C 40 4, 78 16, 80 52"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M70 42 L80 53 L89 40"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    /></svg
+                ></span>
+                <span class="alt-note n-l" aria-hidden="true"
+                  ><svg viewBox="0 0 90 60" width="90" height="60">
+                    <path
+                      d="M86 8 C 50 4, 12 16, 10 52"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M20 42 L10 53 L1 40"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    /></svg
+                  >Drag to explore</span
+                >
+              </header>
+              <button class="alt-back" id="altBack" type="button">
+                &larr; All companies
+              </button>
+              <div class="alt-detail" id="altDetail" aria-live="polite"></div>
+            </div>
+          </section>
+          <section class="pg pg-edu" id="pg3" aria-label="Education">
+            <header class="pg-top">
+              <span>Pawan Pareek</span><span>04 / 05 &middot; Education</span>
+            </header>
+            <div class="edu-stack" id="eduStack"></div>
+            <div class="edu-dots" id="eduDots"></div>
+          </section>
+          <section class="pg pg-contact" id="pg4" aria-label="Contact">
+            <header class="pg-top">
+              <span>Pawan Pareek</span><span>05 / 05 &middot; Contact</span>
+            </header>
+            <canvas
+              class="cnt-gl"
+              id="cntGL"
+              aria-label="Interactive 3D contact cubes"
+            ></canvas>
+            <div class="cnt-head">
+              <div class="kicker cnt-kicker">05 &middot; Contact</div>
+              <h2 class="cnt-title">LET&rsquo;S CONNECT</h2>
+              <p class="cnt-sub">The next conversation starts here.</p>
+            </div>
+            <p class="cnt-hint">Click any cube to connect</p>
+            <div class="cnt-toast" role="status" aria-live="polite"></div>
+          </section>
+          <div class="notice" id="notice" role="status" hidden></div>
+          <div class="loader" id="loader" role="status" aria-live="polite">
+            <div class="loader-label">Preparing flight</div>
+            <div class="loader-bar"><i id="loaderBar"></i></div>
+          </div>
+        </div>
+      </section>
+      <section class="static" aria-label="Career history">
+        <h2>Career journey</h2>
+      </section>
+    </main>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
