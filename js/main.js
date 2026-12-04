@@ -5,11 +5,12 @@ import { AircraftScene } from "./scene-aircraft.js";
 import * as C from "./choreo.js";
 import { isMobileLayout } from "./layout.js";
 import { createSkills } from "./skills.js";
-import { CAREERS, EDUCATION, CONTACT } from "./data.js";
+import { CAREERS, EDUCATION, CONTACT, RIBBON } from "./data.js";
 import { drawTopo } from "./topo.js";
 import { initAboutHero } from "./about-hero.js";
 import { createContact3D } from "./contact-3d.js";
 import { createEduClock } from "./edu-clock.js";
+import { createAboutBridge, renderStaticMap } from "./about-bridge.js";
 
 initAboutHero();
 
@@ -19,8 +20,17 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const stage = $(".stage"),
   track = $(".career-scroll");
 const mobile = () => isMobileLayout(innerWidth, innerHeight);
+// About -> Map bridge: its route reveal borrows the first LEAD timeline units of the pinned map scroll. The whole
+// flight is shifted by LEAD and the pin is proportionally longer, so the flight keeps its original pacing.
+const screens = () => (mobile() ? C.MOBILE_SCREENS : C.DESKTOP_SCREENS);
+const LEAD = mobile() ? 6.8 : 2.6;
+const TL_TOTAL = C.TIMELINE_LENGTH + LEAD;
+const leadH = () => (screens() * LEAD) / C.TIMELINE_LENGTH; // lead scroll, in viewport heights
 const pinLength = () =>
-  innerHeight * (mobile() ? C.MOBILE_SCREENS : C.DESKTOP_SCREENS);
+  innerHeight * screens() * (TL_TOTAL / C.TIMELINE_LENGTH);
+// timeline unit (original, unshifted numbering) -> scroll position inside the master pin
+const unitY = (unit, st) =>
+  st.start + ((unit + LEAD) / TL_TOTAL) * (st.end - st.start);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const careers = CAREERS;
@@ -36,9 +46,57 @@ function showStatic() {
     a.querySelector("p").textContent = d.role;
     $(".static").append(a);
   });
+  // Reduced motion shows the map with real links, so each stop needs somewhere to land.
+  const block = (id, title, rows) => {
+    const h = document.createElement("h2");
+    h.id = id;
+    h.textContent = title;
+    $(".static").append(h);
+    rows.forEach(([head, sub, href]) => {
+      const a = document.createElement("article");
+      a.innerHTML = "<h3></h3><p></p>";
+      const h3 = a.querySelector("h3");
+      if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = head;
+        h3.append(link);
+      } else h3.textContent = head;
+      if (sub) a.querySelector("p").textContent = sub;
+      else a.querySelector("p").remove();
+      $(".static").append(a);
+    });
+  };
+  block(
+    "static-skills",
+    "Skills",
+    RIBBON.filter((r) => r.kind === "Skill").map((r) => [r.title, r.sub]),
+  );
+  block(
+    "static-education",
+    "Education",
+    EDUCATION.map((e) => [e.school.join(" "), e.degree]),
+  );
+  block(
+    "static-contact",
+    "Contact",
+    CONTACT.items.map((i) => [i.label, "", i.href]),
+  );
 }
-if (reduce) showStatic();
-else start();
+function showStaticMap() {
+  if (!stage) return;
+  renderStaticMap(stage, {
+    about: "#about",
+    experience: "#career-history",
+    skills: "#static-skills",
+    education: "#static-education",
+    contact: "#static-contact",
+  });
+}
+if (reduce) {
+  showStatic();
+  showStaticMap();
+} else start();
 
 async function start() {
   let A;
@@ -88,6 +146,7 @@ async function start() {
 
   // ---- the single master timeline -------------------------------------------------------------
   const S = C.STATE0();
+  let bridge = null; // About -> Map bridge (created once the map layers exist)
   const master = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
@@ -105,11 +164,11 @@ async function start() {
     master.to(
       S,
       { [seg.key]: 1, duration: seg.end - seg.start, ease: seg.ease },
-      seg.start,
+      seg.start + LEAD,
     );
-  master.set({}, {}, C.TIMELINE_LENGTH);
+  master.set({}, {}, TL_TOTAL);
   for (const [name, pos] of Object.entries(C.LABELS))
-    master.addLabel(name, pos);
+    master.addLabel(name, pos + LEAD);
 
   // Mobile education gestures use the master timeline, not native momentum.
   // Each swipe lands on a complete scene; the final swipe opens Contact directly.
@@ -119,7 +178,7 @@ async function start() {
   const eduStops = [0.14, 0.53, 0.82];
   function eduScrollTo(unit, immediate = false) {
     const st = master.scrollTrigger;
-    const y = st.start + (unit / C.TIMELINE_LENGTH) * (st.end - st.start);
+    const y = unitY(unit, st);
     eduGestureTween?.kill();
     if (immediate) {
       window.scrollTo(0, y);
@@ -209,16 +268,15 @@ async function start() {
     const seg = C.SEGMENTS.find((s) => s.key === "page" + idx);
     const st = master.scrollTrigger;
     if (!seg || !st) return;
-    const yStart =
-      st.start + (seg.start / C.TIMELINE_LENGTH) * (st.end - st.start);
+    const yStart = unitY(seg.start, st);
     const openUnit = openPage
       ? seg.start + (seg.end - seg.start) * 0.14
       : seg.start;
-    const yOpen =
-      st.start + (openUnit / C.TIMELINE_LENGTH) * (st.end - st.start);
+    const yOpen = unitY(openUnit, st);
     scrollTo(0, yStart);
     ScrollTrigger.update();
     st.getTween?.()?.progress(1);
+    bridge?.settle();
     if (openPage)
       requestAnimationFrame(() => scrollTo({ top: yOpen, behavior: "smooth" }));
   }
@@ -233,6 +291,7 @@ async function start() {
     scrollTo(0, st.start);
     ScrollTrigger.update();
     st.getTween?.()?.progress(1);
+    bridge?.settle();
     if (f3d && f3d.controlMode === "cursor") f3d.resumeFromStop(open);
   }
 
@@ -369,10 +428,7 @@ async function start() {
       const st = master.scrollTrigger;
       const s = C.SEGMENTS.find((x) => x.key === "page2");
       scrollTo({
-        top:
-          st.start +
-          ((s.start + (s.end - s.start) * p) / C.TIMELINE_LENGTH) *
-            (st.end - st.start),
+        top: unitY(s.start + (s.end - s.start) * p, st),
         behavior: "smooth",
       });
     },
@@ -462,6 +518,7 @@ async function start() {
   const stopEls = C.STOPS.map((st, index) => {
     const el = document.createElement("button");
     el.type = "button";
+    el.dataset.stop = st.id;
     el.setAttribute("aria-label", "Go to " + st.label);
     el.addEventListener("click", () => goToStop(index));
     el.className =
@@ -511,6 +568,20 @@ async function start() {
       ).toFixed(1) + "px";
   }
 
+  bridge = createAboutBridge({
+    journey: $(".ed-journey"),
+    track,
+    stopEls,
+    rwSvg,
+    rwRoute,
+    rwBg,
+    rwTopo,
+    rwGrid,
+    mobile,
+    leadH: leadH(),
+    leadPx: () => innerHeight * leadH(),
+  });
+
   function resize() {
     W = stage.clientWidth;
     H = stage.clientHeight;
@@ -533,6 +604,7 @@ async function start() {
         stopEls[i].style.transform =
           `translate3d(${(q.x * W).toFixed(1)}px,${(q.y * H).toFixed(1)}px,0)`;
     });
+    bridge?.layout(W, H);
     const key = Math.round(W / 40) + "x" + Math.round(H / 40);
     if (key !== topoKey && rwTopo) {
       topoKey = key;
@@ -811,7 +883,7 @@ async function start() {
         now = (!seen && S["fly" + i] > 0.55) || (seen && S["page" + i] < 1);
       el.classList.toggle("seen", seen);
       el.classList.toggle("now", now && S["page" + i] < 1);
-      el.style.opacity = 1;
+      // opacity / visibility of the stops belong to the About -> Map bridge (route reveal)
       el.disabled = C.openPage(S) >= 0;
     });
 
