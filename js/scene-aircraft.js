@@ -123,7 +123,7 @@ export class AircraftScene {
     const sz = this.modelSize || { x: 26.25, z: 24 };
     const sc = Math.min((0.16 * 2 * halfH) / sz.x, ((vm.aspect >= 1 ? 0.12 : 0.2) * 2 * halfW) / sz.z);   // smaller than before: it has to fly the loops
     const grow = C.smooth(C.clamp((1.2 - rs.y) / 0.16));   // eases in as it rises out of the bottom edge
-    this.rig.scale.setScalar(sc * (0.82 + 0.18 * grow));
+    this.rig.scale.setScalar(sc * (0.82 + 0.18 * grow) * Math.max(0.001, rs.appear ?? 1));
     _q.copy(cam.quaternion);
     _e.set(Math.PI / 2, 0, -Math.PI / 2, 'ZYX'); _q1.setFromEuler(_e);                 // base attitude (nose up, roof to camera)
     _q2.setFromAxisAngle(_Z, -rs.heading); _q3.setFromAxisAngle(_Y, rs.bank);            // veer about the view axis, roll about the nose

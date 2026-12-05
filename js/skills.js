@@ -72,7 +72,10 @@ const esc = (s) => s.replace(/&/g, "&amp;"),
   pad2 = (n) => String(n).padStart(2, "0");
 
 const ICONS = {
-  cube: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="32,8 52,19 52,43 32,54 12,43 12,19"/><polyline points="12,19 32,30 52,19"/><line x1="32" y1="30" x2="32" y2="54"/></svg>',
+  cube: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <path fill="#efab00" d="M47 17a23 23 0 1 0 0 30l-8-8a12 12 0 1 1 0-14z"/>
+    <circle fill="#efab00" cx="51" cy="32" r="6"/>
+  </svg>`,
   rings:
     '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="32" cy="20" rx="18" ry="6"/><path d="M14 20v10c0 3.3 8.1 6 18 6s18-2.7 18-6V20"/><path d="M14 32v10c0 3.3 8.1 6 18 6s18-2.7 18-6V32"/></svg>',
   nodes:
@@ -82,16 +85,20 @@ const ICONS = {
 };
 
 const RIBBON_SVGS = [
-  `<svg class="sk-ribbons" viewBox="0 0 300 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  `<svg class="sk-ribbons" viewBox="0 0 300 270" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <linearGradient id="rb0a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff7a00"/><stop offset="55%" stop-color="#ff3d68"/><stop offset="100%" stop-color="#ff9a2e"/></linearGradient>
-      <linearGradient id="rb0b" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#19c6ff"/><stop offset="60%" stop-color="#1d56ff"/><stop offset="100%" stop-color="#13227a"/></linearGradient>
+      <linearGradient id="rb0-warm"><stop stop-color="#ff9000"/><stop offset="1" stop-color="#ff583a"/></linearGradient>
+      <linearGradient id="rb0-sky"><stop stop-color="#1682f7"/><stop offset="1" stop-color="#1ed0ed"/></linearGradient>
+      <linearGradient id="rb0-blue"><stop stop-color="#243ba6"/><stop offset="1" stop-color="#246bf2"/></linearGradient>
+      <linearGradient id="rb0-bottom"><stop stop-color="#ff465c"/><stop offset="1" stop-color="#ffa022"/></linearGradient>
     </defs>
-    <path d="M-20 210 C 45 145, 110 230, 175 140 C 235 60, 270 95, 325 35" fill="none" stroke="url(#rb0b)" stroke-width="34" stroke-linecap="round" opacity=".9"/>
-    <path d="M-15 224 C 55 162, 115 242, 185 152" fill="none" stroke="#85e7ff" stroke-width="7" stroke-linecap="round" opacity=".75"/>
-    <path d="M18 48 C 85 15, 165 65, 130 145 C 102 210, 210 250, 315 190" fill="none" stroke="url(#rb0a)" stroke-width="28" stroke-linecap="round" opacity=".95"/>
-    <path d="M26 42 C 92 14, 154 62, 124 134" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-    <path d="M210 198 C 245 170, 275 182, 310 154" fill="none" stroke="#8c42ff" stroke-width="18" stroke-linecap="round" opacity=".85"/>
+    <path fill="url(#rb0-warm)" d="M13 29 C60 5 122 19 138 68 C143 82 128 88 121 76 C100 42 59 35 25 50 C6 61 -4 37 13 29Z"/>
+    <path d="M24 35 C66 17 112 34 127 71" fill="none" stroke="#ffd17d" stroke-width="4" stroke-linecap="round"/>
+    <path fill="url(#rb0-sky)" d="M187 91 C208 48 265 66 301 31 L308 63 C278 88 234 70 201 98 C191 106 183 101 187 91Z"/>
+    <path fill="url(#rb0-blue)" d="M-4 176 C55 149 78 199 116 182 C127 177 122 190 111 195 C78 210 49 181 -4 214Z"/>
+    <path fill="#60dafa" d="M-4 208 C48 173 83 210 121 185 C107 219 44 182 -4 220Z"/>
+    <path fill="#a44af4" d="M187 196 C219 166 270 181 306 142 L309 161 C277 192 238 181 201 205 C190 212 181 206 187 196Z"/>
+    <path fill="url(#rb0-bottom)" d="M116 205 C167 225 224 229 305 179 L308 204 C230 247 156 249 113 220 C100 211 106 202 116 205Z"/>
   </svg>`,
   `<svg class="sk-ribbons" viewBox="0 0 300 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -983,6 +990,7 @@ export function createSkills({
         if (propsSnapped || glCanvas.width < 16) return;
         propsSnapped = true;
         for (let i = 0; i < N - 1; i++) {
+          if (SKILLS[i].kind === "cube") continue; // Systems & Data keeps its flat icon instead of a 3D prop
           const prop = buildCardProp(SKILLS[i].kind);
           scene.add(prop);
           renderToCardOrb(i, prop, 0.92);

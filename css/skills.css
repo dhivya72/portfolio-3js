@@ -604,3 +604,7 @@ body.reduced .sk {
   object-fit: contain;
   filter: none;
 }
+.sk-c[data-k="0"] .sk-orb svg {
+  width: 33%;
+  height: 36%;
+}

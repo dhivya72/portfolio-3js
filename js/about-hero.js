@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { initAboutThread, fallDistance } from "./about-thread.js";
 
 const gsap = window.gsap;
 const ScrollTrigger = window.ScrollTrigger;
@@ -454,10 +455,30 @@ export function initAboutHero(root = document) {
   const pin = journey.querySelector(".ed-pin");
   const hero = journey.querySelector(".ed-hero");
   const heroDetails = journey.querySelectorAll(
-    ".ed-nav, .ed-hero-title, .ed-hero-arrow, .ed-hero-cta",
+    ".ed-nav, .ed-hero-title, .ed-hero-cta",
   );
+  const heroArrow = journey.querySelector(".ed-hero-arrow"); // fades out with the rest of page 1
   const heroRings = journey.querySelectorAll(".ed-ring");
   const heroSemi = journey.querySelector(".ed-hero-semi");
+  const ringsBox = journey.querySelector(".ed-hero-rings");
+  if (heroSemi && ringsBox) {
+    // the red circle lives above both pages, so it can travel into the About card and settle as its semicircle
+    pin.appendChild(heroSemi);
+    const layoutSemi = () => {
+      const w = ringsBox.offsetWidth;
+      Object.assign(heroSemi.style, {
+        inset: "auto",
+        left: ringsBox.offsetLeft + w * 0.28 + "px",
+        top: ringsBox.offsetTop + w * 0.28 + "px",
+        width: w * 0.44 + "px",
+        height: w * 0.44 + "px",
+        zIndex: "12",
+        pointerEvents: "none",
+      });
+    };
+    layoutSemi();
+    window.addEventListener("resize", layoutSemi);
+  }
   const subjectLayer = journey.querySelector(".ed-subject-layer");
   const subject = journey.querySelector(".ed-subject");
 
@@ -513,8 +534,7 @@ export function initAboutHero(root = document) {
   journey.querySelectorAll('a[href="#about"]').forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      const target =
-        journey.offsetTop + (journey.offsetHeight - window.innerHeight) * 0.96;
+      const target = journey.offsetTop + fallDistance(journey) * 0.96;
       window.scrollTo({ top: target, behavior: "smooth" });
     });
   });
@@ -547,9 +567,21 @@ export function initAboutHero(root = document) {
   }
 
   gsap.set(hero, { yPercent: 0 });
-  gsap.set(about, { yPercent: 100 });
+  // About starts hidden so the hero shows first; the scroll timeline below fades it in
+  gsap.set(about, { autoAlpha: 0 });
+  // the beige page background is its own layer, so it can blend in from the hero's ivory without fading the content
+  const aboutBg = document.createElement("div");
+  aboutBg.className = "ed-about-bg";
+  aboutBg.setAttribute("aria-hidden", "true");
+  pin.insertBefore(aboutBg, about);
   if (slotShadow) gsap.set(slotShadow, { autoAlpha: 0, scale: 0.35 });
 
+  const portraitSettledAt = 0.74;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const aboutText = about.querySelectorAll(
+    ".ed-am-word, .ed-about-copy h3, .ed-about-copy p, .ed-about-sig, .ed-about-top, .ed-about-tag",
+  );
+  gsap.set(aboutText, { autoAlpha: 0 });
   const fall = { t: 0 };
   let cachedLand = getLandingPose();
 
@@ -569,53 +601,21 @@ export function initAboutHero(root = document) {
       return;
     }
 
-    const LAND_T = 0.68;
-
-    if (p < LAND_T) {
-      const u = p / LAND_T;
-      const grav = u * u * (0.45 + 0.55 * u);
-      const liftArc = Math.sin(u * Math.PI);
-      const detachLift =
-        -38 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u);
-      const wobble = Math.sin(u * Math.PI * 2.5) * 34 * (1 - u * 0.65);
-
-      const x = dx * grav + wobble;
-      const y = dy * grav + detachLift - 105 * liftArc * (1 - u);
-      const z = 160 * liftArc;
-      const sc = 1 + (targetScale - 1) * grav;
-      const rx = 16 * liftArc;
-      const ry = Math.sin(u * Math.PI * 2) * 18 * (1 - u * 0.4);
-      const rz = Math.sin(u * Math.PI * 2.5) * -7 * (1 - u * 0.5);
-
-      setSubjectTransform(
-        `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) ` +
-          `scale(${sc.toFixed(4)}) ` +
-          `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`,
-      );
-
-      slotRig.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
-    } else {
-      const b = (p - LAND_T) / (1 - LAND_T);
-      const env = Math.exp(-4.5 * b) * (1 - b);
-
-      const impactY = Math.sin(b * Math.PI * 2.2) * 13 * env;
-      const impactX = Math.sin(b * Math.PI * 4.0) * 15 * env;
-      const impactRot = Math.sin(b * Math.PI * 4.0) * 2.6 * env;
-      const charBounceY = -Math.abs(Math.sin(b * Math.PI * 2.0)) * 8 * env;
-
-      slotRig.style.transform = `translate3d(${impactX.toFixed(2)}px, ${impactY.toFixed(2)}px, 0px) rotate(${impactRot.toFixed(2)}deg)`;
-
-      setSubjectTransform(
-        `translate3d(${(dx + impactX).toFixed(2)}px, ${(dy + impactY + charBounceY).toFixed(2)}px, 0px) ` +
-          `scale(${targetScale.toFixed(4)}) ` +
-          `rotateX(0deg) rotateY(0deg) rotateZ(${impactRot.toFixed(2)}deg)`,
-      );
-    }
+    // no fall: the figure glides straight into the next frame, resizing to fit it as it goes
+    const u = p;
+    const e = u * u * (3 - 2 * u);
+    setSubjectTransform(
+      `translate3d(${(dx * e).toFixed(2)}px, ${(dy * e).toFixed(2)}px, 0px) ` +
+        `scale(${(1 + (targetScale - 1) * e).toFixed(4)}) rotateX(0deg) rotateY(0deg) rotateZ(0deg)`,
+    );
+    slotRig.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
   }
 
   const amStage = journey.querySelector(".ed-am-stage");
+  // (firstWord below is also where the travelling arrow comes to rest)
   const topThread = journey.querySelector("#edThreadTop");
   const botThread = journey.querySelector("#edThreadBot");
+  gsap.set([topThread, botThread], { autoAlpha: 0 });
   const firstWord = journey.querySelector(".ed-am-word.w1");
   const secondWord = journey.querySelector(".ed-am-word.w2");
 
@@ -633,7 +633,10 @@ export function initAboutHero(root = document) {
     prevY: 0,
   };
 
+  let threadZoom = false; // while the camera is zoomed, screen measurements are scaled: leave the threads alone
+
   function updateThreads() {
+    if (threadZoom) return;
     const abRect = about.getBoundingClientRect();
     const w1 = firstWord.getBoundingClientRect();
     const w2 = secondWord.getBoundingClientRect();
@@ -659,10 +662,11 @@ export function initAboutHero(root = document) {
   }
 
   const tl = gsap.timeline({
+    onUpdate: () => about.classList.toggle("is-live", tl.time() >= portraitSettledAt),
     scrollTrigger: {
       trigger: journey,
       start: "top top",
-      end: "bottom bottom",
+      end: () => "+=" + fallDistance(journey),
       scrub: matchMedia("(max-width: 820px) and (pointer: coarse)").matches
         ? 0.3
         : 1.05,
@@ -674,7 +678,6 @@ export function initAboutHero(root = document) {
         updateThreads();
       },
       onUpdate: (self) => {
-        about.classList.toggle("is-live", self.progress > 0.36);
         if (self.progress > 0.14) updateThreads();
       },
       onLeave: () => liquidReveal?.setActive(false),
@@ -688,34 +691,71 @@ export function initAboutHero(root = document) {
     { y: -36, autoAlpha: 0, stagger: 0.03, duration: 0.2, ease: "power2.in" },
     0,
   )
+    // the circles slowly turn and dissolve into the next page
     .to(
-      heroRings,
-      {
-        scale: 1.24,
-        autoAlpha: 0,
-        stagger: 0.025,
-        duration: 0.22,
-        ease: "power2.in",
-      },
-      0.02,
-    )
-    .to(
-      heroSemi,
-      { scale: 0.15, autoAlpha: 0, duration: 0.22, ease: "power2.in" },
+      ".ed-hero-rings",
+      { rotation: 220, scale: 0.72, duration: 0.68, ease: "sine.inOut" },
       0.04,
     )
-    .to(hero, { yPercent: -100, duration: 0.32, ease: "power2.inOut" }, 0.18)
-    .to(about, { yPercent: 0, duration: 0.32, ease: "power2.inOut" }, 0.18)
+    .to(
+      [...heroRings, heroSemi],
+      { autoAlpha: 0, stagger: 0.03, duration: 0.46, ease: "sine.inOut" },
+      0.18,
+    )
+    .to(about, { autoAlpha: 1, duration: 0.48, ease: "sine.inOut" }, 0.18)
     .to(
       fall,
       {
         t: 1,
-        duration: 0.78,
+        duration: portraitSettledAt - 0.18,
         ease: "none",
         onUpdate: () => applySubjectAndImpact(fall.t),
       },
       0.18,
+    )
+    .to(
+      aboutText,
+      {
+        autoAlpha: 1,
+        stagger: reducedMotion ? 0 : 0.02,
+        duration: reducedMotion ? 0 : 0.12,
+        ease: "sine.out",
+      },
+      portraitSettledAt,
     );
+
+  tl.to(
+    [topThread, botThread],
+    { autoAlpha: 1, duration: reducedMotion ? 0 : 0.12 },
+    portraitSettledAt,
+  );
+
+  if (heroArrow) {
+    // the first page's arrow travels across and settles above "about", pointing down at it
+    const rest = () => {
+      const cs = getComputedStyle(heroArrow);
+      const w = parseFloat(cs.width),
+        h = parseFloat(cs.height) || w;
+      const a = about.getBoundingClientRect(),
+        word = firstWord.getBoundingClientRect();
+      return {
+        x: word.left - a.left + word.width * 0.25 - (parseFloat(cs.left) + w / 2),
+        y: Math.max(48 + h * 0.3, word.top - a.top - h * 0.35) - (parseFloat(cs.top) + h / 2),
+      };
+    };
+    tl.to(
+      heroArrow,
+      {
+        x: () => rest().x,
+        y: () => rest().y,
+        rotation: 180,
+        scale: 0.6,
+        duration: 0.62,
+        ease: "sine.inOut",
+      },
+      0.1,
+    );
+  }
 
   if (slotShadow) {
     tl.to(
@@ -796,6 +836,20 @@ export function initAboutHero(root = document) {
   });
 
   updateThreads();
+
+  initAboutThread({
+    journey,
+    pin,
+    about,
+    subjectLayer,
+    onZoom: (on) => {
+      threadZoom = on;
+      if (on) {
+        phys.tx = phys.ty = phys.rot = phys.bend = 0;
+        phys.vx = phys.vy = phys.vrot = phys.vbend = 0;
+      }
+    },
+  });
 
   window.addEventListener("resize", () => {
     cachedLand = getLandingPose();

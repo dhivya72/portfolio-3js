@@ -248,7 +248,7 @@
             </svg>
             <div class="rw-stops" id="rwStops"></div>
             <div class="rw-head">
-              <div class="kicker rule">Career in flight</div>
+              <h2 class="rw-title">Explore my Journey</h2>
             </div>
           </div>
           <canvas
@@ -453,6 +453,35 @@
         <h2>Career journey</h2>
       </section>
     </main>
+    <script>
+      // Startup diagnostics: say why "Preparing flight" is not finishing.
+      (() => {
+        const errors = [];
+        const show = (text) => {
+          const loader = document.getElementById("loader");
+          const label = loader && loader.querySelector(".loader-label");
+          if (label && !loader.classList.contains("done")) label.textContent = text;
+        };
+        const report = (m) => {
+          errors.push(m);
+          show("Startup problem: " + errors[0]);
+        };
+        addEventListener(
+          "error",
+          (e) => {
+            const t = e.target;
+            if (t && t !== window) report("could not load " + (t.src || t.href || t.tagName));
+            else report(e.message + " (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")");
+          },
+          true,
+        );
+        addEventListener("unhandledrejection", (e) => report(String((e.reason && e.reason.message) || e.reason)));
+        if (location.protocol === "file:") report("open this through a local server, not by double-clicking index.html");
+        setTimeout(() => {
+          if (!errors.length) show("Still loading after 15s. Check the Console and Network tabs (F12).");
+        }, 15000);
+      })();
+    </script>
     <script type="module" src="./js/main.js"></script>
   </body>
 </html>

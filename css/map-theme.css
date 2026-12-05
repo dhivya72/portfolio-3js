@@ -8,8 +8,9 @@
 /* ---- HIDE UI (code kept) ---- */
 .career-scroll .view > .nav,          /* main menubar: Pawan Pareek / Map Intro Experience Skills Education / Contact */
 .map-mode-wrap,                       /* 2D MAP | 3D FLIGHT selector */
-.map-toggle,
-.rw-head { display: none !important; }   /* "Career in flight" caption: used to sit hidden behind the 2D/3D selector */
+.map-toggle { display: none !important; }
+/* "Explore my journey" heading (.rw-head) is now shown on the 2D map: see bridge.css. Hidden only in 3D mode. */
+body.mode-3d .rw-head { display: none !important; }
 
 /* ---- Palette (scoped to the map layers) ---- */
 .runway, .rw-bg {
@@ -59,3 +60,30 @@
 @media (max-width: 819px), (max-aspect-ratio: 1/1) {
   .rw-stop b span { font-size: 24px; }
 }
+
+/* ---- CLEAN WHITE MAP (matches the reference design; delete this block to return to the sand map) ---- */
+.runway, .rw-bg { --map-red: #b85d3e; --map-sand: #fff; }
+.rw-bg { background: #fff; }
+.rw-topo, .rw-grid, .rw-paper, .rw-deco, .rw-bg .rw-bleed { display: none; }
+.rw-head { top: 18vh; }
+.rw-head .rw-title {
+  margin: 0;
+  text-align: center;
+  color: #000;
+  /* Apple's San Francisco on Apple devices; Inter Tight elsewhere */
+  font: 600 clamp(28px, 4vw, 72px)/1.08 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.015em;
+}
+.rw-route { stroke: #dba995; stroke-width: 5; stroke-dasharray: none; animation: none; }
+.rw-trail { stroke: #b85d3e; stroke-width: 5; stroke-dasharray: none; animation: none; }
+.rw-stop i,
+.rw-stop.seen i { width: 30px; height: 30px; left: -15px; top: -15px; background: #fff; border: 2px solid #c4684a; }
+.rw-stop[data-stop="experience"] i { width: 30px; height: 30px; left: -15px; top: -15px; background: #b85d3e; border-color: #b85d3e; box-shadow: none; }
+.rw-stop b small { display: none; }
+.rw-stop b,
+.rw-stop.seen b,
+.rw-stop.now b,
+.rw-stop[data-stop="experience"] b { color: #000; opacity: 1; }
+.rw-stop b span { font-size: clamp(18px, 2.2vw, 40px); letter-spacing: -.01em; }
+.rw-stop.a-t b { top: -72px; }
+.rw-stop.a-b b { top: 30px; }

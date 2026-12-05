@@ -8,6 +8,7 @@ import { createSkills } from "./skills.js";
 import { CAREERS, EDUCATION, CONTACT, RIBBON } from "./data.js";
 import { drawTopo } from "./topo.js";
 import { initAboutHero } from "./about-hero.js";
+import { fallDistance } from "./about-thread.js";
 import { createContact3D } from "./contact-3d.js";
 import { createEduClock } from "./edu-clock.js";
 import { createAboutBridge, renderStaticMap } from "./about-bridge.js";
@@ -410,8 +411,7 @@ async function start() {
       a.addEventListener("click", (e) => {
         e.preventDefault();
         if (!edJourney) return;
-        const top =
-          edJourney.offsetTop + (edJourney.offsetHeight - innerHeight) * 0.96;
+        const top = edJourney.offsetTop + fallDistance(edJourney) * 0.96;
         scrollTo({ top, behavior: "smooth" });
       });
     });
@@ -451,8 +451,8 @@ async function start() {
     rwDeco?.append(p);
     return p;
   });
-  const pathD = (u) =>
-    C.routePoints(u)
+  const pathD = (u, u0 = 0) =>
+    C.routePoints(u, 2, u0)
       .map(
         (q, k) =>
           (k ? "L" : "M") + (q[0] * W).toFixed(1) + " " + (q[1] * H).toFixed(1),
@@ -513,6 +513,48 @@ async function start() {
     expPill.innerHTML =
       '<div class="exp-sun"></div><div class="exp-hair"></div>';
     expHair = expPill.querySelector(".exp-hair");
+  }
+
+  // The thread that drops into the EXP "tunnel" (the pill between EXP and ERIENCE) and is pulled inside.
+  let expThread = null;
+  if (expHero) {
+    const el = document.createElementNS(NS2, "svg");
+    el.setAttribute("aria-hidden", "true");
+    el.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;overflow:visible;visibility:hidden";
+    const path = document.createElementNS(NS2, "path");
+    path.style.cssText =
+      "fill:none;stroke:#b85d3e;stroke-width:5px;stroke-linecap:round;stroke-linejoin:round";
+    el.append(path);
+    expHero.parentElement.append(el);
+    expThread = { el, path };
+  }
+  function drawExpThread(p) {
+    if (!expThread) return;
+    const fall = C.clamp(p / 0.11), // tip travels from above the screen to the tunnel
+      pull = C.clamp((p - 0.11) / 0.085); // then the rest is drawn in
+    if (p <= 0.001 || pull >= 1) {
+      expThread.el.style.visibility = "hidden";
+      return;
+    }
+    const r = expPill.getBoundingClientRect(),
+      b = expThread.el.parentElement.getBoundingClientRect();
+    const ex = r.left + r.width / 2 - b.left,
+      ey = r.top + r.height / 2 - b.top;
+    const head = C.smooth(fall),
+      tail = head - 0.75 * (1 - pull) + pull * 0.0;
+    const from = pull > 0 ? C.lerp(0.25, 1, C.smooth(pull)) : tail;
+    let d = "";
+    for (let k = 0; k <= 80; k++) {
+      const g = C.lerp(from, head, k / 80);
+      const sway =
+        Math.sin(g * Math.PI * 4 - p * 60) * Math.min(90, W * 0.08) * (1 - C.clamp(g)) ;
+      const x = ex + sway,
+        y = C.lerp(-0.1 * H, ey, g);
+      d += (k ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    expThread.path.setAttribute("d", d);
+    expThread.el.style.visibility = "inherit";
   }
 
   const stopEls = C.STOPS.map((st, index) => {
@@ -590,7 +632,7 @@ async function start() {
     vm = C.viewA(aspect);
     A.resize(W, H, vm);
     rwSvg?.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    rwRoute?.setAttribute("d", pathD(1));
+    rwRoute?.setAttribute("d", pathD(1, C.U0)); // starts at Intro: nothing to its left
     const dp = (m) => {
       const X = (v) => (m ? 1 - v : v) * W,
         Y = (v) => v * H;
@@ -776,6 +818,7 @@ async function start() {
       const p = pr[1],
         o = openPageEl(pages[1], p, getPt(1));
       if (o > 0 && !alt) loadAlt();
+      if (expPill) drawExpThread(p);
       if (expHero && expPill && expStage && p > 0 && p < 1) {
         const a = cl((p - 0.05) / 0.15),
           z = cl((p - 0.2) / 0.14);
@@ -863,7 +906,7 @@ async function start() {
     }
     homeLink?.classList.toggle("is-active", C.openPage(S) < 0);
 
-    const u = C.routeU(S);
+    const u = Math.max(C.routeU(S), C.U0); // the aircraft and its trail start on Intro
     if (runwayEl) {
       runwayEl.style.opacity = 1;
       runwayEl.style.visibility = "visible";
@@ -877,7 +920,7 @@ async function start() {
     if (rwGrid)
       rwGrid.style.transform = `translate3d(${-pointer.x * 26}px,${pointer.y * 18}px,0)`;
     const tu = Math.max(0, u - 0.012);
-    rwTrail?.setAttribute("d", tu > 0.004 ? pathD(tu) : "");
+    rwTrail?.setAttribute("d", tu > C.U0 + 0.004 ? pathD(tu, C.U0) : "");
     stopEls.forEach((el, i) => {
       const seen = S["fly" + i] >= 0.999,
         now = (!seen && S["fly" + i] > 0.55) || (seen && S["page" + i] < 1);

@@ -204,76 +204,37 @@ export function ringA(ring, S, intro = 1, px = 0) {
 }
 
 // ---- The flight map ----------------------------------------------------------------------
+// A gentle wave across the screen, no loop (screen fractions). Matches the reference: Intro low-left, Experience the
+// high peak, Skills the trough, Education a smaller peak, Contact a little lower on the right. Point 0 is a hidden lead-in
+// (nothing is drawn left of Intro); the last point is Contact.
 const PTS_RAW = [
-  [0.486, 1.12],
-  [0.486, 0.88],
-  [0.455, 0.8],
-  [0.405, 0.73],
-  [0.372, 0.68],
-  [0.325, 0.635],
-  [0.288, 0.608],
-  [0.254, 0.61],
-  [0.228, 0.64],
-  [0.217, 0.69],
-  [0.236, 0.735],
-  [0.277, 0.745],
-  [0.323, 0.735],
-  [0.372, 0.68],
-  [0.412, 0.62],
-  [0.446, 0.56],
-  [0.473, 0.49],
-  [0.505, 0.405],
-  [0.517, 0.35],
-  [0.512, 0.29],
-  [0.489, 0.245],
-  [0.467, 0.24],
-  [0.456, 0.275],
-  [0.462, 0.33],
-  [0.482, 0.37],
-  [0.525, 0.395],
-  [0.586, 0.4],
-  [0.66, 0.405],
-  [0.68, 0.41],
-  [0.68, 0.34],
-  [0.683, 0.27],
-  [0.695, 0.243],
-  [0.715, 0.243],
-  [0.732, 0.27],
-  [0.744, 0.31],
-  [0.735, 0.345],
-  [0.715, 0.38],
-  [0.687, 0.41],
-  [0.7, 0.47],
-  [0.718, 0.52],
-  [0.723, 0.565],
-  [0.745, 0.615],
-  [0.765, 0.663],
-  [0.79, 0.722],
-  [0.814, 0.78],
+  [0.04, 0.725],
+  [0.089, 0.72], // Intro
+  [0.15, 0.70],
+  [0.22, 0.642],
+  [0.297, 0.606], // Experience
+  [0.37, 0.625],
+  [0.44, 0.69],
+  [0.5, 0.72], // Skills
+  [0.56, 0.705],
+  [0.635, 0.646],
+  [0.705, 0.622], // Education
+  [0.78, 0.636],
+  [0.85, 0.652],
+  [0.91, 0.657], // Contact
 ];
-// Stretch the hand-drawn route so the journey fills the whole screen instead of huddling in the middle.
-// Original extents of the route (excluding the approach from below): x 0.217-0.814, y 0.24-0.78.
-// Desktop/landscape: x 0.12-0.80 (label-safe on the right for "Contact"), y 0.15-0.88 (menubar is gone, so the top is free).
-// Portrait/mobile: narrower x range so the right-hand labels ("Education", "Contact") are not clipped; full height.
-const ROUTE_FIT =
+// Portrait screens pull the wave in a little so the end labels are not clipped.
+const NARROW =
   typeof innerWidth !== "undefined" &&
-  innerWidth >= 820 &&
-  innerWidth > innerHeight
-    ? { x: [0.12, 0.8], y: [0.15, 0.88] }
-    : { x: [0.2, 0.66], y: [0.13, 0.88] };
-const PTS = PTS_RAW.map(([x, y]) => [
-  ROUTE_FIT.x[0] +
-    ((x - 0.217) / (0.814 - 0.217)) * (ROUTE_FIT.x[1] - ROUTE_FIT.x[0]),
-  ROUTE_FIT.y[0] +
-    ((y - 0.24) / (0.78 - 0.24)) * (ROUTE_FIT.y[1] - ROUTE_FIT.y[0]),
-]);
-export const STOP_IDX = [8, 20, 32, 40, 44];
+  (innerWidth < 820 || innerWidth <= innerHeight);
+const PTS = PTS_RAW.map(([x, y]) => [NARROW ? 0.5 + (x - 0.5) * 0.9 : x, y]);
+export const STOP_IDX = [1, 4, 7, 10, 13];
 export const STOPS = [
-  { id: "about", n: "01", label: "Intro", lab: [-1, -1] },
-  { id: "experience", n: "02", label: "Experience", lab: [-1, -1] },
-  { id: "skills", n: "03", label: "Skills", lab: [0, -1] },
-  { id: "education", n: "04", label: "Education", lab: [1, 0] },
-  { id: "contact", n: "05", label: "Contact", lab: [1, 0] },
+  { id: "about", n: "01", label: "Intro", lab: [0, 1] },
+  { id: "experience", n: "02", label: "Experience", lab: [0, -1] },
+  { id: "skills", n: "03", label: "Skills", lab: [0, 1] },
+  { id: "education", n: "04", label: "Education", lab: [0, -1] },
+  { id: "contact", n: "05", label: "Contact", lab: [0, 1] },
 ];
 function catmull(p0, p1, p2, p3, t) {
   const t2 = t * t,
@@ -327,16 +288,33 @@ export function routeAt(u) {
   return { x: lerp(R.xs[lo], R.xs[hi], k), y: lerp(R.ys[lo], R.ys[hi], k) };
 }
 export const STOP_U = STOP_IDX.map((i) => ROUTE.cum[ROUTE.wp[i]] / ROUTE.L);
+/** Route position of Intro. The visible route starts here: nothing is drawn to the left of it. */
+export const U0 = STOP_U[0];
 export const stopPoint = (i) => routeAt(STOP_U[i]);
-export function routePoints(u = 1, step = 2) {
+/** Polyline of the route from `u0` (default: the very start) to `u`. */
+export function routePoints(u = 1, step = 2, u0 = 0) {
   const R = ROUTE,
     s = clamp(u) * R.L,
+    s0 = clamp(u0) * R.L,
     out = [];
+  if (u0 > 0) {
+    const b = routeAt(u0);
+    out.push([b.x, b.y]);
+  }
   for (let j = 0; j < R.xs.length && R.cum[j] <= s; j += step)
-    out.push([R.xs[j], R.ys[j]]);
+    if (u0 <= 0 || R.cum[j] > s0 + 1e-9) out.push([R.xs[j], R.ys[j]]);
   const e = routeAt(u);
   out.push([e.x, e.y]);
   return out;
+}
+/** Unit tangent of the route at `u`, in px for a W x H stage (the route is stored in screen fractions). */
+export function routeTangent(u, W, H, e = 0.004) {
+  const p = routeAt(clamp(u - e)),
+    q = routeAt(clamp(u + e));
+  const x = (q.x - p.x) * W,
+    y = (q.y - p.y) * H,
+    l = Math.hypot(x, y) || 1;
+  return { x: x / l, y: y / l };
 }
 export function routeU(S) {
   let u = 0,
@@ -366,7 +344,8 @@ export const stopVisited = (S, i) =>
   (i === 0 ? S.fly0 : S["fly" + i]) >= 1 ? 1 : 0;
 
 export function runwayState(S, aspect = 1.6, px = 0, py = 0) {
-  const u = routeU(S),
+  // The route is only drawn from Intro onwards, so the aircraft never leaves that path: it starts on Intro.
+  const u = Math.max(routeU(S), U0),
     e = 0.0018;
   const a = routeAt(clamp(u - e)),
     b = routeAt(u),
@@ -379,6 +358,7 @@ export function runwayState(S, aspect = 1.6, px = 0, py = 0) {
     y: b.y,
     u,
     visible: S.approach > 0.98 && S.fly0 > 0.0005,
+    appear: smooth(S.fly0 / 0.6), // eases the aircraft in on Intro instead of popping in
     heading: hd(a, c),
     bank: clamp(0.011 * turn, -0.8, 0.8) + px * 0.08,
     tilt: 0.28 + py * 0.06,
