@@ -202,7 +202,7 @@ export function createAboutBridge(o) {
       dot && dot.width
         ? { x: dot.left + dot.width / 2, y: dot.top + dot.height / 2 }
         : { x: q.x * W, y: q.y * H };
-    const amp = Math.min(W * 0.11, 110);
+    const amp = Math.min(W * 0.06, 60); // gentler sway
     const env = Math.min(1, g * 4) * (1 - 0.5 * g) * (1 - ss((g - 0.7) / 0.3)); // no sway left at the end
     const sway = (Math.sin(g * Math.PI * 3.4) + 0.38 * Math.sin(g * Math.PI * 7.7 + 1.1)) * amp * env;
     return {
@@ -225,7 +225,7 @@ export function createAboutBridge(o) {
 
     // the About page content slowly fades away while the thread falls (and returns on scroll back)
     // done before the About pin releases (f is about 0.36), so no colour edge ever scrolls into view
-    const gone = ss((f - 0.02) / 0.25);
+    const gone = ss((f - 0.02) / 0.34); // slower, more gradual colour change
     // the beige background turns into the journey page's white (#ead8c3 -> #ffffff)
     const about = document.querySelector(".ed-about");
     if (about) {
@@ -256,7 +256,9 @@ export function createAboutBridge(o) {
     const pin = document.querySelector(".ed-pin");
     if (pin) pin.style.transform = ""; // reset; set again below while the camera is on the thread
 
-    const show = f > 0.001 && f < 0.999 && start;
+    // never draw the thread once the page has really scrolled past the bridge (e.g. jumping to Experience)
+    const beyond = window.scrollY >= track.getBoundingClientRect().top + window.scrollY + leadPx();
+    const show = !beyond && f > 0.001 && f < 0.999 && start;
     svg.style.visibility = show ? "visible" : "hidden";
     if (show) {
       // the thread: its body follows where the tip has just been, with a soft wave running down it
@@ -269,7 +271,7 @@ export function createAboutBridge(o) {
         const s = k / N; // 0 = tip, 1 = tail
         const g = Math.min(1, lead - s * T);
         const p = tipAt(g, T);
-        p.x += Math.sin(s * Math.PI * 3.2 - f * 22) * 22 * Math.sin((s * Math.PI) / 2) * loose * (1 - ss((g - 0.75) / 0.25));
+        p.x += Math.sin(s * Math.PI * 3.2 - f * 22) * 8 * Math.sin((s * Math.PI) / 2) * loose * (1 - ss((g - 0.75) / 0.25));
         pts.push(p);
       }
       // while falling it changes from the fine red About line into the map route: same colour, same thickness
@@ -277,7 +279,7 @@ export function createAboutBridge(o) {
       const blend = (a, b) => Math.round(a + (b - a) * m);
       const colour = `rgb(${blend(147, 184)},${blend(22, 93)},${blend(22, 62)})`; // #931616 -> #b85d3e
       [gTail, gHead].forEach((s) => s.setAttribute("stop-color", colour));
-      fline.style.strokeWidth = ((1.8 + 3.2 * m) * (1 + 0.9 * zoom)).toFixed(2) + "px"; // 5px route, scaled with the camera
+      fline.style.strokeWidth = (1.8 + 3.2 * m).toFixed(2) + "px"; // 5px route, scaled with the camera
       fline.setAttribute("d", pts.map((p, i) => (i ? "L" : "M") + f1(p.x) + " " + f1(p.y)).join(""));
       const tail = pts[0],
         head = pts[pts.length - 1];
@@ -299,7 +301,8 @@ export function createAboutBridge(o) {
         pin.style.transformOrigin = `${f1(head.x)}px ${f1(head.y)}px`;
         pin.style.transform = `translate(${f1(dx)}px, ${f1(dy)}px) scale(${k.toFixed(3)})`;
       }
-      svg.style.opacity = ss(f / 0.04).toFixed(3); // never fades out: it disappears only by entering the tunnel
+      // fades in as it lets go, and fades out before it can cross the Experience title
+      svg.style.opacity = (ss(f / 0.04) * (1 - ss((f - 0.65) / 0.17))).toFixed(3);
     }
 
     if (rwTopo) rwTopo.style.opacity = P.topo.toFixed(3);
@@ -310,6 +313,8 @@ export function createAboutBridge(o) {
     const pv = in3d ? 0 : P.pulse;
     active.style.strokeDashoffset = (1 - pv).toFixed(4);
     active.style.visibility = pv > 0.0005 ? "visible" : "hidden";
+    const { rho } = routeSamples(W, H);
+    stopEls.forEach((el, i) => el.classList.toggle("passed", pv > 0.0005 && pv >= rho[i] - 0.002));
   }
 
   // ---- the one timeline ----

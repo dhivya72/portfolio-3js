@@ -1377,7 +1377,7 @@ export function createSkills({
         const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
         const hdMap = (a, b) =>
           Math.atan2((b.x - a.x) * aspect, -(b.y - a.y) || 1e-9);
-        const uJoin = lerp(C.STOP_U[1], C.STOP_U[2], 0.52);
+        const uJoin = C.STOP_U[2]; // land right on Skills, so the journey carries on from there
         const jA = C.routeAt(uJoin - e),
           jB = C.routeAt(uJoin),
           jC = C.routeAt(uJoin + e);

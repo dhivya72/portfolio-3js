@@ -818,7 +818,6 @@ async function start() {
       const p = pr[1],
         o = openPageEl(pages[1], p, getPt(1));
       if (o > 0 && !alt) loadAlt();
-      if (expPill) drawExpThread(p);
       if (expHero && expPill && expStage && p > 0 && p < 1) {
         const a = cl((p - 0.05) / 0.15),
           z = cl((p - 0.2) / 0.14);

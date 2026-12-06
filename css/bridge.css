@@ -88,22 +88,10 @@ body.mode-3d .rw-bleed {
   display: none;
 }
 
-/* ---- 4. Experience gets the stronger red accent on the map ---- */
-.rw-stop[data-stop="experience"] i {
-  width: 18px;
-  height: 18px;
-  left: -9px;
-  top: -9px;
-  background: var(--map-red, #931616);
-  border-color: var(--map-red, #931616);
-  box-shadow: 0 0 0 6px rgba(147, 22, 22, 0.16);
-}
-.rw-stop[data-stop="experience"] b {
-  opacity: 1;
-  color: var(--map-red, #931616);
-}
-.rw-stop[data-stop="experience"] b span {
-  letter-spacing: -0.05em;
+/* ---- 4. a stop's dot fills only once the light has crossed it ---- */
+.rw-stop.passed i {
+  background: var(--map-red, #b85d3e) !important;
+  border-color: var(--map-red, #b85d3e) !important;
 }
 
 @media (max-width: 819px), (max-aspect-ratio: 1/1) {

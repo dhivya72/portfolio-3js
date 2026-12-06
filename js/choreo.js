@@ -1,30 +1,30 @@
 // Cinematic choreography: one timeline definition + pure maths for every 3D pose.
 
-export const TIMELINE_LENGTH = 102; // timeline units (flight map starts immediately)
-export const DESKTOP_SCREENS = 42; // pinned scroll distance, in viewport heights
-export const MOBILE_SCREENS = 12;
+export const TIMELINE_LENGTH = 92; // timeline units (flight map starts immediately)
+export const DESKTOP_SCREENS = 38; // pinned scroll distance, in viewport heights
+export const MOBILE_SCREENS = 10.8;
 
 // ---- timeline ---------------------------------------------------------------------------
 export const SEGMENTS = [
   { key: "fly0", start: 0, end: 4, ease: "none" },
   { key: "page0", start: 4, end: 14, ease: "none" }, // Stop 01: Orange Hero
   { key: "fly1", start: 14, end: 18, ease: "none" },
-  { key: "page1", start: 18, end: 34, ease: "none" }, // Stop 02: Experience
-  { key: "fly2", start: 34, end: 38, ease: "none" },
-  { key: "page2", start: 38, end: 72, ease: "none" }, // Stop 03: Skills
-  { key: "fly3", start: 72, end: 76, ease: "none" },
-  { key: "page3", start: 76, end: 93, ease: "none" }, // Stop 04: Education (clock-tower -> pendulum transition, see edu-clock.js)
-  { key: "fly4", start: 93, end: 97, ease: "none" },
-  { key: "page4", start: 97, end: 102, ease: "none" }, // Stop 05: Contact
+  { key: "page1", start: 18, end: 24, ease: "none" }, // Stop 02: Experience
+  { key: "fly2", start: 24, end: 28, ease: "none" },
+  { key: "page2", start: 28, end: 62, ease: "none" }, // Stop 03: Skills
+  { key: "fly3", start: 62, end: 66, ease: "none" },
+  { key: "page3", start: 66, end: 83, ease: "none" }, // Stop 04: Education (clock-tower -> pendulum transition, see edu-clock.js)
+  { key: "fly4", start: 83, end: 87, ease: "none" },
+  { key: "page4", start: 87, end: 92, ease: "none" }, // Stop 05: Contact
 ];
 export const LABELS = {
   map: 0,
   about: 4,
   experience: 18,
-  skills: 38,
-  education: 76,
-  contact: 97,
-  end: 102,
+  skills: 28,
+  education: 66,
+  contact: 87,
+  end: 92,
 };
 
 export const STATE0 = () => ({
